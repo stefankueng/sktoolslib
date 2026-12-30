@@ -1,6 +1,6 @@
 ﻿// sktoolslib - common files for SK tools
 
-// Copyright (C) 2012-2013, 2017, 2020-2021, 2024 - Stefan Kueng
+// Copyright (C) 2012-2013, 2017, 2020-2021, 2024, 2026 - Stefan Kueng
 
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -44,28 +44,28 @@ std::string CUnicodeUtils::StdGetUTF8(const std::wstring& wide, bool stopAtNull 
     return std::string(narrow.get(), ret);
 }
 
-std::string CUnicodeUtils::StdGetANSI(const std::wstring& wide, bool stopAtNull /* = true*/)
+std::string CUnicodeUtils::StdGetANSI(const std::wstring& wide, bool stopAtNull /* = true*/, UINT codepage /* = CP_ACP*/)
 {
     int len = static_cast<int>(wide.size());
     if (len == 0)
         return std::string();
     int  size   = len * 4;
     auto narrow = std::make_unique<char[]>(size);
-    int  ret    = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), len, narrow.get(), size - 1, nullptr, nullptr);
+    int  ret    = WideCharToMultiByte(codepage, 0, wide.c_str(), len, narrow.get(), size - 1, nullptr, nullptr);
     narrow[ret] = 0;
     if (stopAtNull)
         return std::string(narrow.get());
     return std::string(narrow.get(), ret);
 }
 
-std::wstring CUnicodeUtils::StdGetUnicode(const std::string& multibyte, bool stopAtNull)
+std::wstring CUnicodeUtils::StdGetUnicode(const std::string& multibyte, bool stopAtNull, UINT codepage /* = CP_ACP*/)
 {
     int len = static_cast<int>(multibyte.size());
     if (len == 0)
         return std::wstring();
     int  size = len * 4;
     auto wide = std::make_unique<wchar_t[]>(size);
-    int  ret  = MultiByteToWideChar(CP_UTF8, 0, multibyte.c_str(), len, wide.get(), size - 1);
+    int  ret  = MultiByteToWideChar(codepage, 0, multibyte.c_str(), len, wide.get(), size - 1);
     wide[ret] = 0;
     if (stopAtNull)
         return std::wstring(wide.get());

@@ -1,6 +1,6 @@
 ﻿// sktoolslib - common files for SK tools
 
-// Copyright (C) 2012-2013, 2020-2021, 2024 - Stefan Kueng
+// Copyright (C) 2012-2013, 2020-2021, 2024, 2026 - Stefan Kueng
 
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -28,8 +28,8 @@ public:
     ~CUnicodeUtils();
 #ifdef UNICODE
     static std::string  StdGetUTF8(const std::wstring& wide, bool stopAtNull = true);
-    static std::wstring StdGetUnicode(const std::string& multibyte, bool stopAtNull = true);
-    static std::string  StdGetANSI(const std::wstring& wide, bool stopAtNull = true);
+    static std::wstring StdGetUnicode(const std::string& multibyte, bool stopAtNull = true, UINT codepage = CP_ACP);
+    static std::string  StdGetANSI(const std::wstring& wide, bool stopAtNull = true, UINT codepage = CP_ACP);
 #else
     static std::string StdGetUTF8(std::string str, bool stopAtNull = true)
     {
