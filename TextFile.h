@@ -100,6 +100,10 @@ public:
      * Returns the encoding of the file
      */
     UnicodeType         GetEncoding() const { return encoding; }
+    /**
+     * Returns the code page of the file
+     */
+    UINT                GetCodePage() const { return codePage; }
 
     /**
      * Returns a string representation of the encoding
