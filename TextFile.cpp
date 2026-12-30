@@ -1,6 +1,6 @@
 // sktoolslib - common files for SK tools
 
-// Copyright (C) 2012, 2014, 2017-2024 - Stefan Kueng
+// Copyright (C) 2012, 2014, 2017-2024, 2026 - Stefan Kueng
 
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -21,6 +21,10 @@
 #include "TextFile.h"
 #include "PathUtils.h"
 #include "maxpath.h"
+
+#include <stdexcept>
+#include <Shobjidl.h>
+#include <mlang.h>
 #include <memory>
 
 namespace
@@ -68,6 +72,7 @@ CTextFile::CTextFile()
     , encoding(AutoType)
     , hasBOM(false)
     , nullByteCount(2)
+    , codePage(CP_ACP)
 {
 }
 
@@ -118,6 +123,7 @@ bool CTextFile::Load(LPCWSTR path, UnicodeType &type, bool bUTF8, std::atomic_bo
 {
     encoding = AutoType;
     type     = AutoType;
+    codePage = CP_ACP;
     LARGE_INTEGER lint;
     pFileBuf            = nullptr;
     auto   pathBuf      = std::make_unique<wchar_t[]>(MAX_PATH_NEW);
@@ -316,11 +322,23 @@ bool CTextFile::Load(LPCWSTR path, UnicodeType &type, bool bUTF8, std::atomic_bo
     {
         try
         {
-            int  ret      = MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, reinterpret_cast<LPCSTR>(pFileBuf.get()), bytesRead, nullptr, 0);
-            auto pWideBuf = std::make_unique<wchar_t[]>(ret + 1);
-            int  ret2     = MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, reinterpret_cast<LPCSTR>(pFileBuf.get()), bytesRead, pWideBuf.get(), ret + 1);
-            if (ret2 == ret)
+            if (encoding == Ansi && codePageCallback)
+            {
+                codePage = codePageCallback(pFileBuf.get(), bytesRead);
+            }
+            if (bytesRead == 0)
+                textContent.clear();
+            else
+            {
+                int ret = MultiByteToWideChar(codePage, 0, reinterpret_cast<LPCSTR>(pFileBuf.get()), bytesRead, nullptr, 0);
+                if (ret == 0)
+                    return false;
+                auto pWideBuf = std::make_unique<wchar_t[]>(ret);
+                int  ret2     = MultiByteToWideChar(codePage, 0, reinterpret_cast<LPCSTR>(pFileBuf.get()), bytesRead, pWideBuf.get(), ret);
+                if (ret2 != ret)
+                    return false;
                 textContent.assign(pWideBuf.get(), ret);
+            }
         }
         catch (const std::exception &)
         {
@@ -430,16 +448,19 @@ void CTextFile::SetFileContent(const std::wstring &content)
         }
         else if ((encoding == Ansi) || (encoding == Binary))
         {
-            int ret  = WideCharToMultiByte(CP_ACP, 0, content.c_str(), static_cast<int>(content.size()) + 1, nullptr, 0, nullptr, nullptr);
-            pFileBuf = std::make_unique<BYTE[]>(ret);
-            if (pFileBuf)
+            int ret = WideCharToMultiByte(codePage, 0, content.c_str(), static_cast<int>(content.size()) + 1, nullptr, 0, nullptr, nullptr);
+            if (ret != 0)
             {
-                int ret2 = WideCharToMultiByte(CP_ACP, 0, content.c_str(), static_cast<int>(content.size()) + 1, reinterpret_cast<LPSTR>(pFileBuf.get()), ret, nullptr, nullptr);
-                fileLen  = ret2 - 1;
-                if (ret2 != ret)
+                pFileBuf = std::make_unique<BYTE[]>(ret);
+                if (pFileBuf)
                 {
-                    pFileBuf = nullptr;
-                    fileLen  = 0;
+                    int ret2 = WideCharToMultiByte(codePage, 0, content.c_str(), static_cast<int>(content.size()) + 1, reinterpret_cast<LPSTR>(pFileBuf.get()), ret, nullptr, nullptr);
+                    fileLen  = ret2 - 1;
+                    if (ret2 != ret)
+                    {
+                        pFileBuf = nullptr;
+                        fileLen  = 0;
+                    }
                 }
             }
         }

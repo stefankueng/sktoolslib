@@ -1,6 +1,6 @@
 // sktoolslib - common files for SK tools
 
-// Copyright (C) 2012, 2017-2023 - Stefan Kueng
+// Copyright (C) 2012, 2017-2023, 2026 - Stefan Kueng
 
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -22,6 +22,8 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <functional>
+#include <utility>
 
 /**
  * handles text files.
@@ -102,7 +104,7 @@ public:
     /**
      * Returns a string representation of the encoding
      */
-    static std::wstring        GetEncodingString(UnicodeType type);
+    static std::wstring GetEncodingString(UnicodeType type);
 
     /**
      * Returns the filename
@@ -133,6 +135,16 @@ public:
      */
     void                SetNullbyteCountForBinary(int count) { nullByteCount = count; }
 
+    /**
+     * Sets an optional code-page detector for files classified as ANSI.
+     * The callback receives the file bytes and their length, and returns a
+     * Windows code page. The buffer is valid only during the call. An empty
+     * callback restores the default system ANSI code page. The selected code
+     * page is also used when modified content is encoded for saving.
+     * An invalid or unsupported code page causes Load to fail.
+     */
+    void                SetCodePageCallback(std::function<UINT(const BYTE*, DWORD)> callback) { codePageCallback = std::move(callback); }
+
 protected:
     /**
      * Tries to find out the encoding of the file (utf8, utf16, ansi)
@@ -145,12 +157,14 @@ protected:
     bool        CalculateLines(std::atomic_bool& bCancelled);
 
 private:
-    std::unique_ptr<BYTE[]> pFileBuf;
-    DWORD                   fileLen;
-    std::wstring            textContent;
-    std::vector<size_t>     linePositions;
-    UnicodeType             encoding;
-    std::wstring            filename;
-    bool                    hasBOM;
-    int                     nullByteCount;
+    std::unique_ptr<BYTE[]>                 pFileBuf;
+    DWORD                                   fileLen;
+    std::wstring                            textContent;
+    std::vector<size_t>                     linePositions;
+    UnicodeType                             encoding;
+    std::wstring                            filename;
+    bool                                    hasBOM;
+    int                                     nullByteCount;
+    UINT                                    codePage;
+    std::function<UINT(const BYTE*, DWORD)> codePageCallback;
 };
