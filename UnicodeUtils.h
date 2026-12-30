@@ -28,7 +28,7 @@ public:
     ~CUnicodeUtils();
 #ifdef UNICODE
     static std::string  StdGetUTF8(const std::wstring& wide, bool stopAtNull = true);
-    static std::wstring StdGetUnicode(const std::string& multibyte, bool stopAtNull = true, UINT codepage = CP_ACP);
+    static std::wstring StdGetUnicode(const std::string& multibyte, bool stopAtNull = true, UINT codepage = CP_UTF8);
     static std::string  StdGetANSI(const std::wstring& wide, bool stopAtNull = true, UINT codepage = CP_ACP);
 #else
     static std::string StdGetUTF8(std::string str, bool stopAtNull = true)

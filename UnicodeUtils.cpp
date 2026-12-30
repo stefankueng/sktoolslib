@@ -58,7 +58,7 @@ std::string CUnicodeUtils::StdGetANSI(const std::wstring& wide, bool stopAtNull 
     return std::string(narrow.get(), ret);
 }
 
-std::wstring CUnicodeUtils::StdGetUnicode(const std::string& multibyte, bool stopAtNull, UINT codepage /* = CP_ACP*/)
+std::wstring CUnicodeUtils::StdGetUnicode(const std::string& multibyte, bool stopAtNull, UINT codepage /* = CP_UTF8*/)
 {
     int len = static_cast<int>(multibyte.size());
     if (len == 0)
