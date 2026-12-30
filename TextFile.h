@@ -140,14 +140,16 @@ public:
     void                SetNullbyteCountForBinary(int count) { nullByteCount = count; }
 
     /**
-     * Sets an optional code-page detector for files classified as ANSI.
-     * The callback receives the file bytes and their length, and returns a
-     * Windows code page. The buffer is valid only during the call. An empty
+     * Sets an optional code-page detector for files classified as ANSI or binary.
+     * The callback receives the file bytes, their length and a flag that is
+     * true if the file was detected as binary, and returns a Windows code page.
+     * It is not called for binary files if the file is loaded as UTF-8.
+     * The buffer is valid only during the call. An empty
      * callback restores the default system ANSI code page. The selected code
      * page is also used when modified content is encoded for saving.
      * An invalid or unsupported code page causes Load to fail.
      */
-    void                SetCodePageCallback(std::function<UINT(const BYTE*, DWORD)> callback) { codePageCallback = std::move(callback); }
+    void                SetCodePageCallback(std::function<UINT(const BYTE*, DWORD, bool)> callback) { codePageCallback = std::move(callback); }
 
 protected:
     /**
@@ -170,5 +172,5 @@ private:
     bool                                    hasBOM;
     int                                     nullByteCount;
     UINT                                    codePage;
-    std::function<UINT(const BYTE*, DWORD)> codePageCallback;
+    std::function<UINT(const BYTE*, DWORD, bool)> codePageCallback;
 };
