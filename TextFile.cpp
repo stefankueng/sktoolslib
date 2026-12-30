@@ -347,7 +347,11 @@ bool CTextFile::Load(LPCWSTR path, UnicodeType &type, bool bUTF8, std::atomic_bo
     }
     type = encoding;
     if (type == Binary)
+    {
+        if (!bUTF8 && codePageCallback)
+            codePage = codePageCallback(pFileBuf.get(), bytesRead);
         return true;
+    }
     return CalculateLines(bCancelled);
 }
 
