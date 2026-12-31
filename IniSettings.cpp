@@ -53,7 +53,9 @@ void CIniSettings::SetIniPath(const std::wstring& p)
 void CIniSettings::Save() const
 {
     FILE* pFile = nullptr;
-    _wfopen_s(&pFile, m_iniPath.c_str(), L"wb");
+    // The file can be read-only, or in use by another process.
+    if (_wfopen_s(&pFile, m_iniPath.c_str(), L"wb") != 0 || !pFile)
+        return;
     m_iniFile.SaveFile(pFile);
     fclose(pFile);
 }
