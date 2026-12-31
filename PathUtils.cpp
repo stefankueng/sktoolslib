@@ -433,19 +433,23 @@ std::wstring CPathUtils::GetVersionFromFile(const std::wstring& path)
             UINT nInfoSize         = 0,
                  nFixedLength      = 0;
             LPCWSTR      lpVersion = nullptr;
-            VOID*        lpFixedPointer;
+            VOID*        lpFixedPointer = nullptr;
             std::wstring strLangProductVersion;
 
-            GetFileVersionInfo(path.c_str(),
-                               dwReserved,
-                               dwBufferSize,
-                               pBuffer.get());
+            if (!GetFileVersionInfo(path.c_str(),
+                                    dwReserved,
+                                    dwBufferSize,
+                                    pBuffer.get()))
+                return strReturn;
 
             // Check the current language
-            VerQueryValue(pBuffer.get(),
-                          L"\\VarFileInfo\\Translation",
-                          &lpFixedPointer,
-                          &nFixedLength);
+            // The translation table is optional and can be empty.
+            if (!VerQueryValue(pBuffer.get(),
+                               L"\\VarFileInfo\\Translation",
+                               &lpFixedPointer,
+                               &nFixedLength) ||
+                !lpFixedPointer || nFixedLength < sizeof(Transarray))
+                return strReturn;
             Transarray* lpTransArray = static_cast<Transarray*>(lpFixedPointer);
 
             strLangProductVersion = CStringUtils::Format(L"\\StringFileInfo\\%04x%04x\\ProductVersion",
