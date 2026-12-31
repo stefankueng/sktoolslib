@@ -224,8 +224,9 @@ std::string CStringUtils::base64_encode(const std::string& in)
 {
     std::string out;
 
-    int         val = 0, valb = -6;
-    for (auto c : in)
+    unsigned int val  = 0;
+    int          valb = -6;
+    for (unsigned char c : in)
     {
         val = (val << 8) + c;
         valb += 8;
@@ -249,8 +250,9 @@ std::string CStringUtils::base64_decode(const std::string& in)
     for (int i = 0; i < 64; i++)
         T["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[i]] = i;
 
-    int val = 0, valb = -8;
-    for (auto c : in)
+    unsigned int val  = 0;
+    int          valb = -8;
+    for (unsigned char c : in)
     {
         if (T[c] == -1)
             break;
